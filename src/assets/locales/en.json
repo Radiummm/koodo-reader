@@ -34,6 +34,8 @@
   "Font already exists": "Font already exists",
   "Invalid or corrupted font file": "Invalid or corrupted font file",
   "Cover": "Cover",
+  "Spines": "Spines",
+  "Spine size": "Spine size",
   "Bold": "Bold",
   "Sort by": "Sort by",
   "Italic": "Italic",

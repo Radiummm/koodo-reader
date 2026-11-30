@@ -6,6 +6,7 @@ import BookCoverFrame from "../bookCoverFrame";
 import { Trans } from "react-i18next";
 import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
 import { useBookItem } from "../bookItem/useBookItem";
+import BookSpine from "../bookItem/bookSpine";
 import { getFileNameWithoutExtension } from "../../utils/common";
 import {
   clampMenuPosition,
@@ -21,6 +22,7 @@ export interface BookCoverProps {
   isSelected?: boolean;
   allBooks?: BookModel[];
   bookIndex?: number;
+  spine?: boolean;
 }
 
 declare var window: any;
@@ -69,6 +71,7 @@ const BookCoverItem: React.FC<BookCoverProps> = (props) => {
     isTopBook,
   } = useBookItem({
     ...props,
+    sampleCoverColor: props.spine,
     refreshBookKey,
     isSelectBook,
     selectedBooks,
@@ -124,6 +127,34 @@ const BookCoverItem: React.FC<BookCoverProps> = (props) => {
     !isCoverExist ||
     (props.book.format === "PDF" &&
       ConfigService.getReaderConfig("isDisablePDFCover") === "yes");
+
+  if (props.spine) {
+    const title = ConfigService.getReaderConfig("isUseOriginalName") === "yes"
+      ? getFileNameWithoutExtension(props.book.path, props.book.name)
+      : props.book.name;
+    const showCover = isCoverExist &&
+      !(props.book.format === "PDF" && ConfigService.getReaderConfig("isDisablePDFCover") === "yes");
+    return (
+      <>
+        <BookSpine
+          book={props.book}
+          bookKey={props.book.key}
+          title={title}
+          cover={showCover ? cover : undefined}
+          isOffline={isBookOffline}
+          selected={isSelectBook ? props.isSelected : undefined}
+          dropTarget={isDropTarget}
+          onClick={handleJump}
+          onContextMenu={handleMoreAction}
+          onDragStart={handleBookDragStart}
+          {...dropHandlers}
+        />
+        {isOpenActionDialog && props.book.key === currentBook.key && (
+          <ActionDialog {...actionProps} />
+        )}
+      </>
+    );
+  }
 
   return (
     <>

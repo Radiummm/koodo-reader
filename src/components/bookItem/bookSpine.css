@@ -1,0 +1,107 @@
+.shelf-spine-shelves {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  padding: 8px 24px 24px;
+  margin: 0;
+  gap: calc(10px * var(--spine-scale)) 0;
+}
+
+.shelf-spine-size {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.shelf-spine-size input {
+  width: clamp(44px, 8vw, 100px);
+}
+
+.shelf-spine-size output {
+  min-width: 3.4em;
+  font-variant-numeric: tabular-nums;
+}
+
+.shelf-spine-slot {
+  flex: 0 0 calc((var(--spine-width) + 1px) * var(--spine-scale));
+  height: calc(156px * var(--spine-scale));
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  padding: 0 calc(1px * var(--spine-scale)) calc(7px * var(--spine-scale)) 0;
+  background: linear-gradient(#dbc2a5, #b99373) bottom / 100% calc(7px * var(--spine-scale)) no-repeat;
+}
+
+.shelf-spine {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  box-sizing: border-box;
+  width: calc(var(--spine-width) * var(--spine-scale));
+  height: calc(var(--spine-height) * var(--spine-scale));
+  padding: 0;
+  border: 0;
+  border-radius: 2px 3px 0 0;
+  overflow: hidden;
+  color: var(--spine-ink, #28231d);
+  background: var(--spine-stock, #d6c6ab);
+  box-shadow: inset 1px 0 #0002, inset -1px 0 #0002;
+  cursor: pointer;
+}
+
+.shelf-spine:hover {
+  filter: brightness(1.08);
+}
+
+.shelf-spine[aria-pressed="true"],
+.shelf-spine-drop-target {
+  outline: 2px solid #4387c7;
+  outline-offset: 1px;
+  z-index: 1;
+}
+
+.shelf-spine-art {
+  position: absolute;
+  inset: 64% 0 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.shelf-spine[data-binding="1"] .shelf-spine-art {
+  inset: 72% 0 0;
+}
+
+.shelf-spine[data-binding="2"] .shelf-spine-art {
+  inset: 0 0 70%;
+}
+
+.shelf-spine-art img {
+  position: absolute;
+  bottom: 0;
+  left: -80%;
+  width: 260%;
+  height: auto;
+}
+
+.shelf-spine-title {
+  position: absolute;
+  top: calc(8px * var(--spine-scale));
+  left: 50%;
+  transform: translateX(-50%);
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  color: var(--spine-ink, #28231d);
+  font: 700 calc(var(--spine-font-size) * var(--spine-scale))/1.05 "Songti SC", Georgia, serif;
+  letter-spacing: 0.015em;
+  padding: calc(3px * var(--spine-scale)) calc(1px * var(--spine-scale));
+  background: var(--spine-stock, #d6c6ab);
+  pointer-events: none;
+}
+
+.shelf-spine[data-binding="2"] .shelf-spine-title {
+  top: auto;
+  bottom: calc(7px * var(--spine-scale));
+}

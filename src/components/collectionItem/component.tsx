@@ -2,6 +2,7 @@ import React from "react";
 import "./collectionItem.css";
 import ActionDialog from "../dialogs/actionDialog";
 import CollectionCover from "../collectionCover";
+import BookSpine from "../bookItem/bookSpine";
 import { Trans } from "react-i18next";
 import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
 import { useCollectionItem } from "./useCollectionItem";
@@ -152,6 +153,24 @@ const CollectionItem: React.FC<CollectionItemProps> = (props) => {
         <ActionDialog {...(actionProps as any)} />
       </div>
     ) : null;
+
+  if (viewMode === "spine") {
+    return (
+      <>
+        <BookSpine
+          bookKey={collection.key}
+          title={collection.name}
+          selected={isSelectBook ? props.isSelected : undefined}
+          dropTarget={isDropTarget}
+          onClick={handleJump}
+          onContextMenu={handleMoreAction}
+          onDragStart={handleBookDragStart}
+          {...dropHandlers}
+        />
+        {renderActionDialog()}
+      </>
+    );
+  }
 
   if (viewMode === "list") {
     return (

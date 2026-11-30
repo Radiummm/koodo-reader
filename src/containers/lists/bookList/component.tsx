@@ -28,21 +28,22 @@ export interface BookListState {
   isLoadingMore: boolean;
   fullBooksData: BookModel[];
   cardScale: number;
+  spineScale: number;
   readingStatusFilter: string;
 }
 
 const collectionUtil = new CollectionUtil(ConfigService);
 declare var window: any;
 let currentBookMode = "home";
-function getBookCountPerPage() {
+function getBookCountPerPage(viewMode: string) {
   const container = document.querySelector(
     ".book-list-container"
   ) as HTMLElement;
   if (!container) return 24; // fallback
   const containerWidth = container.clientWidth;
   const containerHeight = container.clientHeight;
-  const bookWidth = 133;
-  const bookHeight = 201;
+  const bookWidth = viewMode === "spine" ? 15 : 133;
+  const bookHeight = viewMode === "spine" ? 166 : 201;
   const columns = Math.max(1, Math.floor(containerWidth / bookWidth));
   const rows = Math.max(1, Math.floor(containerHeight / bookHeight)) + 2;
   return columns * rows;
@@ -70,6 +71,10 @@ const BookList = () => {
     isLoadingMore: false,
     fullBooksData: [],
     cardScale: parseFloat(ConfigService.getReaderConfig("cardScale") || "1"),
+    spineScale: Math.min(
+      2.4,
+      Math.max(1, Number(ConfigService.getReaderConfig("spineScale")) || 1.6)
+    ),
     readingStatusFilter: "",
   }));
 
@@ -299,7 +304,7 @@ const BookList = () => {
     handleLoadMore(true);
     setTimeout(async () => {
       const newDisplayedBooksCount = Math.min(
-        displayedBooksCount + getBookCountPerPage(),
+        displayedBooksCount + getBookCountPerPage(viewMode),
         books.length
       );
 
@@ -350,7 +355,7 @@ const BookList = () => {
   }, []);
 
   useEffect(() => {
-    const displayedBooksCount = getBookCountPerPage();
+    const displayedBooksCount = getBookCountPerPage(viewMode);
     setState((prevState) => ({
       ...prevState,
       displayedBooksCount,
@@ -410,6 +415,7 @@ const BookList = () => {
     isSearch,
     mode,
     shelfTitle,
+    viewMode,
   });
   useEffect(() => {
     const prevProps = prevPropsRef.current;
@@ -419,15 +425,17 @@ const BookList = () => {
       isSearch,
       mode,
       shelfTitle,
+      viewMode,
     };
     if (
       prevProps.books !== books ||
       prevProps.searchResults !== searchResults ||
       prevProps.isSearch !== isSearch ||
       prevProps.mode !== mode ||
-      prevProps.shelfTitle !== shelfTitle
+      prevProps.shelfTitle !== shelfTitle ||
+      prevProps.viewMode !== viewMode
     ) {
-      const nextDisplayedBooksCount = getBookCountPerPage();
+      const nextDisplayedBooksCount = getBookCountPerPage(viewMode);
       setState((prevState) => ({
         ...prevState,
         displayedBooksCount: nextDisplayedBooksCount,
@@ -437,7 +445,7 @@ const BookList = () => {
       loadFullBooksData(nextDisplayedBooksCount);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [books, searchResults, isSearch, mode, shelfTitle]);
+  }, [books, searchResults, isSearch, mode, shelfTitle, viewMode]);
 
   const prevReadingStatusFilterRef = useRef(state.readingStatusFilter);
   useEffect(() => {
@@ -495,7 +503,8 @@ const BookList = () => {
         ) : (
           <CollectionItem
             key={item.key}
-            {...({ ...collectionProps, viewMode: "cover" } as any)}
+            {...collectionProps}
+            viewMode={viewMode === "spine" ? "spine" : "cover"}
           />
         );
       }
@@ -525,13 +534,12 @@ const BookList = () => {
         />
       ) : (
         <BookCoverItem
-          key={index}
-          {...({
-            book: item,
-            isSelected: selectedBooks.indexOf(item.key) > -1,
-            allBooks: displayedBooks,
-            bookIndex: index,
-          } as any)}
+          key={item.key}
+          book={item}
+          isSelected={selectedBooks.includes(item.key)}
+          allBooks={displayedBooks}
+          bookIndex={index}
+          spine={viewMode === "spine"}
         />
       );
     });
@@ -569,6 +577,24 @@ const BookList = () => {
               title="Adjust cover size"
             />
           )}
+          {viewMode === "spine" && (
+            <label className="shelf-spine-size">
+              <span>{t("Spine size")}</span>
+              <input
+                type="range"
+                min="1"
+                max="2.4"
+                step="0.05"
+                value={state.spineScale}
+                onChange={(event) => {
+                  const spineScale = event.currentTarget.valueAsNumber;
+                  setState((previous) => ({ ...previous, spineScale }));
+                  ConfigService.setReaderConfig("spineScale", String(spineScale));
+                }}
+              />
+              <output>{Math.round(state.spineScale * 100)}%</output>
+            </label>
+          )}
           <div className="book-list-total-page">
             <Trans i18nKey="Total books" count={totalBookCount}>
               {"Total " + totalBookCount + " books"}
@@ -604,7 +630,7 @@ const BookList = () => {
               {t("Finished")}
             </option>
           </select>
-          <ViewMode />
+          <ViewMode showSpines />
         </div>
       </div>
       <div
@@ -615,10 +641,14 @@ const BookList = () => {
           <ul
             className={
               "book-list-item-box" +
-              (viewMode === "cover" ? " book-list-cover-box" : "")
+              (viewMode === "cover" ? " book-list-cover-box" : "") +
+              (viewMode === "spine" ? " shelf-spine-shelves" : "")
             }
             ref={scrollContainer}
-            style={{ "--card-scale": state.cardScale } as React.CSSProperties}
+            style={{
+              "--card-scale": state.cardScale,
+              "--spine-scale": state.spineScale,
+            } as React.CSSProperties}
           >
             {renderBookList(displayedBookList, bookMode)}
           </ul>

@@ -38,6 +38,8 @@
   "Invalid or corrupted font file": "字体文件已损坏或不受支持",
   "Default font family": "默认字体",
   "Cover": "封面",
+  "Spines": "书脊",
+  "Spine size": "书脊大小",
   "Delete original file when permanently deleting books": "永久删除图书时删除图书原始文件",
   "Bold": "粗体",
   "Sort by": "排序",

@@ -23,6 +23,7 @@ export interface BookItemSharedProps {
   selectedBooks: string[];
   allBooks?: BookModel[];
   bookIndex?: number;
+  sampleCoverColor?: boolean;
   handleRefreshBookCover: (key: string) => void;
   handleReadingBook: (book: BookModel) => void;
   handleSelectBook: (isSelectBook: boolean) => void;
@@ -41,6 +42,7 @@ export function useBookItem(props: BookItemSharedProps) {
     selectedBooks,
     allBooks,
     bookIndex,
+    sampleCoverColor = false,
     handleRefreshBookCover,
     handleReadingBook,
     handleSelectBook,
@@ -70,7 +72,7 @@ export function useBookItem(props: BookItemSharedProps) {
     let cancelled = false;
     async function loadCoverAndOffline() {
       let [newCover, newIsCoverExist, newIsBookOffline] = await Promise.all([
-        CoverUtil.getCover(book),
+        CoverUtil.getCover(book, sampleCoverColor),
         CoverUtil.isCoverExist(book),
         BookUtil.isBookOffline(book.key),
       ]);
@@ -92,7 +94,7 @@ export function useBookItem(props: BookItemSharedProps) {
     return () => {
       cancelled = true;
     };
-  }, [book]);
+  }, [book, sampleCoverColor]);
 
   // Replicate UNSAFE_componentWillReceiveProps logic
   useEffect(() => {
@@ -108,7 +110,7 @@ export function useBookItem(props: BookItemSharedProps) {
 
     let cancelled = false;
     async function refreshCover() {
-      let newCover = await CoverUtil.getCover(book);
+      let newCover = await CoverUtil.getCover(book, sampleCoverColor);
       const newIsCoverExist = await CoverUtil.isCoverExist(book);
       if (
         newCover &&

@@ -42,7 +42,7 @@ class AsyncQueue {
 
 const saveCoverQueue = new AsyncQueue();
 class CoverUtil {
-  static async getCover(book: BookModel) {
+  static async getCover(book: BookModel, forColorSampling = false) {
     if (isElectron) {
       var fs = window.electronAPI.fs;
       var path = window.electronAPI.path;
@@ -58,6 +58,19 @@ class CoverUtil {
       const imageFilePath = path.join(directoryPath, imageFiles[0]);
       if (!fs.existsSync(imageFilePath)) {
         return book.cover;
+      }
+      if (forColorSampling) {
+        // A file URL can load in Electron but taint the color sampling canvas.
+        const extension = path.extname(imageFilePath).toLowerCase();
+        const type = extension === ".jpg" ? "jpeg" : extension.slice(1);
+        if (["jpeg", "png", "webp", "gif", "avif"].includes(type)) {
+          try {
+            const data = fs.readFileSync(imageFilePath);
+            return `data:image/${type};base64,${Buffer.from(data).toString("base64")}`;
+          } catch {
+            return imageFilePath;
+          }
+        }
       }
       return imageFilePath;
     } else {
